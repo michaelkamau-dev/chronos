@@ -26,6 +26,7 @@ import { FsStore, nodeKey } from './core/fs/store.js'
 import { DirectoryView } from './harness/directory-view.js'
 import { filesApp, filesAppAt } from './apps/files/index.js'
 import { editorApp, editorAppAt } from './apps/editor/index.js'
+import { terminalApp, terminalAppAt } from './apps/terminal/index.js'
 import type { FsApi, NodeId, PathCodec } from './core/fs/types.js'
 
 /** A name decorator is era knowledge: Windows appends " (2)", classic Mac " copy". */
@@ -227,6 +228,18 @@ function openEditorWindow(file?: NodeId): WindowId {
   return shell.launchApp(file === undefined ? editorApp : editorAppAt(file))
 }
 
+/**
+ * Launch the Terminal.
+ *
+ * The window title is deliberately not set here: the app replaces it with the name
+ * its shell carries — the MS-DOS Prompt, MPW, or Terminal — as soon as it can read
+ * the codec's separator, and this module choosing one would be the entry point
+ * making an era decision that the skin already made.
+ */
+function openTerminalWindow(startAt?: NodeId): WindowId {
+  return shell.launchApp(startAt === undefined ? terminalApp : terminalAppAt(startAt))
+}
+
 // A window closing must release its watcher, or a closed view keeps re-rendering
 // into detached DOM every time the folder changes.
 shell.wm.subscribe((e) => {
@@ -267,6 +280,10 @@ button('New Files window', () => {
 
 button('New Editor window', () => {
   openEditorWindow()
+})
+
+button('New Terminal window', () => {
+  openTerminalWindow()
 })
 
 button('New harness view', () => {
@@ -376,6 +393,8 @@ declare global {
       openFilesWindow(startAt?: NodeId): WindowId
       /** The Editor, empty or opened onto a document. */
       openEditorWindow(file?: NodeId): WindowId
+      /** The Terminal, empty or opened onto a working directory. */
+      openTerminalWindow(startAt?: NodeId): WindowId
       openWindows(n: number): WindowId[]
       /** The directory view hosting a window, so a suite can assert its state
        *  survived a suspend/resume round trip rather than only that the flag flipped. */
@@ -405,6 +424,7 @@ window.__chronos = {
   openDirectoryWindow,
   openFilesWindow,
   openEditorWindow,
+  openTerminalWindow,
   viewFor(id: WindowId): DirectoryView | undefined {
     return views.get(id)
   },

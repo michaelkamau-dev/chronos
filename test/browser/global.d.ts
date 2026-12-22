@@ -15,6 +15,8 @@ declare global {
       openFilesWindow(startAt?: NodeId): WindowId
       /** The Editor, empty or opened onto a document. */
       openEditorWindow(file?: NodeId): WindowId
+      /** The Terminal, empty or opened onto a working directory. */
+      openTerminalWindow(startAt?: NodeId): WindowId
       openWindows(n: number): WindowId[]
       keymapUnknownKeys(): string[]
       reset(): Promise<void>
